@@ -1,0 +1,52 @@
+[
+  {
+    "id": "room-601",
+    "name": "Bedroom 601",
+    "floor": 6,
+    "capacity": 1,
+    "currentOccupancy": 1,
+    "x": -0.07365,
+    "y": -2.334,
+    "z": 19.5
+  },
+  {
+    "id": "room-602",
+    "name": "Bedroom 602",
+    "floor": 6,
+    "capacity": 1,
+    "currentOccupancy": 0,
+    "x": -2.203,
+    "y": -1.761,
+    "z": 19.5
+  },
+  {
+    "id": "room-603",
+    "name": "Bedroom 603",
+    "floor": 6,
+    "capacity": 1,
+    "currentOccupancy": 1,
+    "x": -5.207,
+    "y": -0.929,
+    "z": 19.5
+  },
+  {
+    "id": "kitchen-6",
+    "name": "Kitchen 6",
+    "floor": 6,
+    "capacity": 12,
+    "currentOccupancy": 8,
+    "x": 4.304,
+    "y": -0.5264,
+    "z": 19.5
+  },
+  {
+    "id": "corridor-6-east",
+    "name": "East Corridor",
+    "floor": 6,
+    "capacity": 30,
+    "currentOccupancy": 4,
+    "x": -6.183,
+    "y": 2.209,
+    "z": 19.5
+  }
+]

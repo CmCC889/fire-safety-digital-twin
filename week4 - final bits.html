@@ -1,0 +1,618 @@
+<<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Building Test</title>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@latest/Build/Cesium/Cesium.js"></script>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/cesium@latest/Build/Cesium/Widgets/widgets.css">
+
+<style>
+html, body, #cesiumContainer {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+</style>
+</head>
+
+<body>
+<div style="
+position:absolute;
+top:20px;
+left:20px;
+z-index:99999;
+background:white;
+padding:10px;
+border:1px solid black;
+">
+
+<button onclick="showAll()">ALL</button>
+<button onclick="triggerAlarm()">ALARM</button>
+<button onclick="useExitB()">BLOCK CORRIDOR</button>
+<button onclick="resetRoute()">RESET</button>
+<button onclick="useRoom601()">601</button>
+<button onclick="useRoom602()">602</button>
+<button onclick="useRoom603()">603</button>
+<button onclick="useKitchen()">KITCHEN</button>
+<button onclick="showOnly(gfl)">GFL</button>
+<button onclick="showOnly(fl1)">1FL</button>
+<button onclick="showOnly(fl2)">2FL</button>
+<button onclick="showOnly(fl3)">3FL</button>
+<button onclick="showOnly(fl4)">4FL</button>
+<button onclick="showOnly(fl5)">5FL</button>
+<button onclick="showOnly(fl6)">6FL</button>
+<button onclick="showOnly(fl7)">7FL</button>
+<button onclick="showOnly(fl8)">8FL</button>
+<button onclick="showOnly(roof)">Roof</button>
+
+</div>
+<div id="statusBox"
+style="
+position:absolute;
+top:90px;
+left:20px;
+background:white;
+padding:10px;
+z-index:99999;
+">
+<b>Mode:</b> Normal<br>
+<b>Active Exit:</b> A<br>
+<b>Status:</b> System Normal
+
+</div>
+
+<div id="cesiumContainer"></div>
+
+<script>
+Cesium.Ion.defaultAccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6ImRSMnVPWXFlZGZ1dEc0eXQiLCJqdGkiOiI4NWUyZjNkNy02NmE5LTQxNzAtYTdkOC03NTQxNzgzZTZlMTkiLCJpZCI6NTEyMTUwLCJzdWIiOiJDTWNDIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkNNY0NfZGVmYXVsdCIsImlhdCI6MTc5NDI2MzI1MX0.63vOTq20kPkTeHcaXQzxOmjvmkscSiyjuUtzE2vBGpM";
+
+const viewer = new Cesium.Viewer("cesiumContainer");
+
+(async function () {
+
+    const gflResource = await Cesium.IonResource.fromAssetId(6136971);
+window.gfl = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: gflResource }
+});
+
+const fl1Resource = await Cesium.IonResource.fromAssetId(6136973);
+window.fl1 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl1Resource }
+});
+
+const fl2Resource = await Cesium.IonResource.fromAssetId(6136975);
+window.fl2 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl2Resource }
+});
+const fl3Resource = await Cesium.IonResource.fromAssetId(6137048);
+
+window.fl3 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl3Resource }
+});
+
+const fl4Resource = await Cesium.IonResource.fromAssetId(6137050);
+
+window.fl4 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl4Resource }
+});
+
+const fl5Resource = await Cesium.IonResource.fromAssetId(6137053);
+
+window.fl5 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl5Resource }
+});
+
+const fl6Resource = await Cesium.IonResource.fromAssetId(6137055);
+
+window.fl6 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl6Resource }
+});
+
+const fl7Resource = await Cesium.IonResource.fromAssetId(6137061);
+
+window.fl7 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl7Resource }
+});
+
+const fl8Resource = await Cesium.IonResource.fromAssetId(6137063);
+
+window.fl8 = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: fl8Resource }
+});
+
+const roofResource = await Cesium.IonResource.fromAssetId(6137065);
+
+window.roof = viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(0, 0, 100),
+    model: { uri: roofResource }
+});
+
+window.resetRoute = function() {
+
+    document.getElementById("statusBox").innerHTML =
+"<b>Mode:</b> Normal<br>" +
+"<b>Active Exit:</b> A<br>" +
+"<b>Status:</b> System Normal";
+
+
+    corridorBlocked = false;
+
+    window.corridorMarker.point.color =
+    Cesium.Color.ORANGE;
+
+    buildRoute();
+
+    drawRoute();
+
+    console.log("Route Reset");
+
+};
+
+window.useExitB = function() {
+
+    document.getElementById("statusBox").innerHTML =
+"<b>Mode:</b> Emergency<br>" +
+"<b>Active Exit:</b> B<br>" +
+"<b>Status:</b> East Corridor unavailable due to detected smoke. Route recalculated via Stair B.";
+
+    corridorBlocked = true;
+
+    window.corridorMarker.point.color =
+    Cesium.Color.RED;
+
+    destination = "exit-b";
+
+    buildRoute();
+
+    drawRoute();
+
+    console.log(window.routeLine);
+
+    console.log("Destination:", destination);
+
+    alert("Exit B selected");
+
+};
+
+
+window.triggerAlarm = function() {
+
+    document.getElementById("statusBox").innerHTML =
+"<b style='color:red;'>⚠ EMERGENCY MODE</b><br>" +
+"<b>Active Exit:</b> B<br>" +
+"<b>Status:</b> Primary evacuation route unavailable due to detected smoke. Route recalculated via Stair B.";
+
+    sensorData[0].value = 5.0;
+    sensorData[0].status = "ALARM";
+
+    corridorBlocked = true;
+
+buildRoute();
+
+drawRoute();
+
+console.log("East Corridor BLOCKED");
+
+    alert("Corridor blocked. Route changed to Exit B");
+};
+
+window.showAll = function() {
+
+    gfl.show = true;
+    fl1.show = true;
+    fl2.show = true;
+    fl3.show = true;
+    fl4.show = true;
+    fl5.show = true;
+    fl6.show = true;
+    fl7.show = true;
+    fl8.show = true;
+    roof.show = true;
+};
+
+window.showOnly = function(floor) {
+
+    gfl.show = false;
+    fl1.show = false;
+    fl2.show = false;
+    fl3.show = false;
+    fl4.show = false;
+    fl5.show = false;
+    fl6.show = false;
+    fl7.show = false;
+    fl8.show = false;
+    roof.show = false;
+
+    floor.show = true;
+};
+
+const rooms = await fetch("rooms.json");
+const roomData = await rooms.json();
+
+const sensors = await fetch("sensors.json");
+const sensorData = await sensors.json();
+
+const routeGraph = await fetch("routeGraph.json");
+const routeData = await routeGraph.json();
+
+function findRoute(start, end) {
+
+    const distances = {};
+    const previous = {};
+    const unvisited = [];
+
+    for (const node of routeData.nodes) {
+
+        distances[node.id] = Infinity;
+        unvisited.push(node.id);
+
+    }
+
+    distances[start] = 0;
+
+    while (unvisited.length > 0) {
+
+        let current = unvisited[0];
+
+        for (const nodeId of unvisited) {
+
+            if (distances[nodeId] < distances[current]) {
+                current = nodeId;
+            }
+
+        }
+
+        if (current === end) {
+            break;
+        }
+
+        unvisited.splice(
+            unvisited.indexOf(current),
+            1
+        );
+
+        const neighbours =
+            routeData.edges.filter(
+                edge => edge.from === current
+            );
+
+        for (const edge of neighbours) {
+
+            const newDistance =
+                distances[current] +
+                edge.distance;
+
+            if (
+                newDistance <
+                distances[edge.to]
+            ) {
+
+                distances[edge.to] =
+                    newDistance;
+
+                previous[edge.to] =
+                    current;
+
+            }
+
+        }
+
+    }
+
+    const path = [];
+
+    let current = end;
+
+    while (current) {
+
+        path.unshift(current);
+        current = previous[current];
+
+    }
+
+    return path;
+
+}
+
+console.log(routeData);
+
+console.log(routeData.nodes);
+console.log(routeData.edges);
+
+const exitNodeA = routeData.nodes.find(
+    node => node.id === "exit-a"
+);
+
+const exitNodeB = routeData.nodes.find(
+    node => node.id === "exit-b"
+);
+
+console.log(exitNodeA);
+console.log(exitNodeB);
+
+let startRoom = "room-601";
+
+window.useRoom601 = function() {
+
+    startRoom = "room-601";
+
+    buildRoute();
+
+    drawRoute();
+
+};
+
+    window.useRoom602 = function() {
+
+    startRoom = "room-602";
+
+    buildRoute();
+
+    drawRoute();
+};
+
+window.useRoom603 = function() {
+
+    startRoom = "room-603";
+
+    buildRoute();
+
+    drawRoute();
+};
+
+window.useKitchen = function() {
+
+    startRoom = "kitchen-6";
+
+    buildRoute();
+
+    drawRoute();
+};
+
+let destination = "exit-a";
+
+let corridorBlocked = false;
+
+let route = [];
+
+function buildRoute() {
+
+    if (corridorBlocked) {
+        destination = "exit-b";
+    } else {
+        destination = "exit-a";
+    }
+
+    route = findRoute(startRoom, destination);
+
+    console.log("Start:", startRoom);
+console.log("Destination:", destination);
+
+    console.log("Route:", route);
+
+}
+
+buildRoute();
+
+console.log("Start:", startRoom);
+console.log("Destination:", destination);
+
+viewer.entities.add({
+
+    position: Cesium.Cartesian3.fromDegrees(
+        exitNodeA.x,
+        exitNodeA.y,
+        120
+    ),
+
+    point: {
+        pixelSize: 16,
+        color: Cesium.Color.BLUE
+    },
+
+    description:
+        "<h2>Exit A</h2>" +
+        "<p>Evacuation Exit</p>"
+
+});
+
+viewer.entities.add({
+
+    position: Cesium.Cartesian3.fromDegrees(
+        exitNodeB.x,
+        exitNodeB.y,
+        120
+    ),
+
+    point: {
+        pixelSize: 16,
+        color: Cesium.Color.PURPLE
+    },
+
+    description:
+        "<h2>Exit B</h2>" +
+        "<p>Alternative Exit</p>"
+
+});
+
+console.log(roomData);
+console.log(sensorData);
+
+window.sensorData = sensorData;
+
+setInterval(() => {
+
+    sensorData[0].value = (
+        Math.random() * 5
+    ).toFixed(1);
+
+    console.log(
+        "Smoke Reading:",
+        sensorData[0].value + "%"
+    );
+
+}, 5000);
+
+for (const sensor of sensorData) {
+    viewer.entities.add({
+
+        position: Cesium.Cartesian3.fromDegrees(
+
+    sensor.id === "smoke-6-east" ? -0.000015 :
+    sensor.id === "smoke-6-kitchen" ? 0.000020 :
+    0,
+
+    sensor.id === "smoke-6-east" ? -0.000020 :
+    sensor.id === "smoke-6-kitchen" ? 0.000020 :
+    0,
+
+    120
+),
+
+        point: {
+            pixelSize: 12,
+            color:
+    sensor.value < 2
+        ? Cesium.Color.GREEN
+        : sensor.value < 4
+            ? Cesium.Color.ORANGE
+            : Cesium.Color.RED
+        },
+
+        label: {
+    show: false
+},
+
+        description:
+            "<h2>" + sensor.id + "</h2>" +
+            "<p>Type: " + sensor.type + "</p>" +
+            "<p>Status: " + sensor.status + "</p>" +
+            "<p>Value: " + sensor.value + "%</p>"
+
+    });
+
+}
+
+for (const room of roomData) {
+
+    let roomHeight = 124;
+
+    const roomEntity = viewer.entities.add({
+
+        position: Cesium.Cartesian3.fromDegrees(
+
+    room.id === "room-601" ? 0.000020 :
+    room.id === "room-602" ? 0.000020 :
+    room.id === "room-603" ? 0.000020 :
+    room.id === "kitchen-6" ? 0.000020 :
+    room.id === "corridor-6-east" ? -0.000015 :
+    0,
+
+    room.id === "room-601" ? -0.000020 :
+    room.id === "room-602" ? -0.000040 :
+    room.id === "room-603" ? -0.000070 :
+    room.id === "kitchen-6" ? 0.000035 :
+    room.id === "corridor-6-east" ? -0.000120 :
+    0,
+
+    120
+),
+
+        point: {
+            pixelSize: 12,
+            color:
+    room.id === "corridor-6-east" && corridorBlocked
+        ? Cesium.Color.RED
+        : room.currentOccupancy === 0
+            ? Cesium.Color.DEEPSKYBLUE
+            : Cesium.Color.ORANGE
+        },
+
+        label: {
+    show: false
+},
+
+
+        description:
+            "<h2>" + room.name + "</h2>" +
+            "<p>Occupancy: " + room.currentOccupancy + "</p>" +
+            "<p>Capacity: " + room.capacity + "</p>" +
+            "<p>Status: " +
+                (room.currentOccupancy === 0 ? "Empty" : "Occupied") +
+            "</p>" +
+            "<p>Floor: " + room.floor + "</p>"
+
+    });
+if (room.id === "corridor-6-east") {
+    window.corridorMarker = roomEntity;
+}
+
+}
+
+function drawRoute() {
+
+    if (window.routeLine) {
+        viewer.entities.remove(window.routeLine);
+    }
+
+    const positions = [];
+
+    for (const nodeId of route) {
+
+        const node = routeData.nodes.find(
+            n => n.id === nodeId
+        );
+
+        if (node) {
+
+            positions.push(
+                node.x,
+                node.y,
+                120
+            );
+
+        }
+
+    }
+
+    window.routeLine = viewer.entities.add({
+
+        polyline: {
+
+            positions: Cesium.Cartesian3.fromDegreesArrayHeights(
+                positions
+            ),
+
+            width: 5,
+
+            material: Cesium.Color.LIME
+
+        }
+
+    });
+
+}
+
+drawRoute();
+
+viewer.trackedEntity = gfl;
+
+})();
+
+</script>
+
+</body>
+</html>

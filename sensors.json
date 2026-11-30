@@ -1,0 +1,22 @@
+[
+  {
+    "id": "smoke-6-east",
+    "type": "smoke",
+    "floor": 6,
+    "status": "normal",
+    "value": 5.0,
+    "x": -1.392,
+    "y": 1.728,
+    "z": 19.5
+  },
+  {
+    "id": "smoke-6-kitchen",
+    "type": "smoke",
+    "floor": 6,
+    "status": "normal",
+    "value": 0.7,
+    "x": 4.217,
+    "y": -2.954,
+    "z": 19.5
+  }
+]
